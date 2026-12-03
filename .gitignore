@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & Secrets
+.env
+
+# Test Artifacts & Reports
+reports/
+test-results/
+playwright-report/
+*.log
