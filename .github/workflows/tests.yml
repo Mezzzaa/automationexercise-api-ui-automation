@@ -1,0 +1,44 @@
+name: AutomationExercise API + UI Hybrid Suite
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  test-suite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Install Playwright Chromium
+        run: python -m playwright install chromium --with-deps
+
+      - name: Run API, UI, and Hybrid tests
+        env:
+          HEADLESS: "true"
+        run: python -m pytest
+
+      - name: Upload HTML report and failure screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pytest-test-report
+          path: reports/
+          retention-days: 14
