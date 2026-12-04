@@ -16,11 +16,11 @@ Designed to demonstrate production-style QA engineering practices: layered archi
 - **Hybrid Testing Strategy:** Uses REST API calls (`POST /api/createAccount`, `PUT /api/updateAccount`, `DELETE /api/deleteAccount`) for fast, deterministic test-data setup and teardown while reserving Playwright browser sessions for user-facing verification.
 - **Layered Separation of Concerns:**
   - `src/api/` — Reusable `requests.Session` HTTP client (`ApiClient`), domain service wrappers (`CatalogApi`, `AccountApi`), and **Pydantic v2** contract schemas (`ProductsListResponse`, `BrandsListResponse`, `UserDetailResponse`, `ApiMessageResponse`).
-  - `src/pages/` — Playwright **Page Object Model** (`BasePage`, `LoginPage`, `ProductsPage`, `CartPage`, `CheckoutPage`, `ContactPage`) encapsulating locators, cookie-consent dismissal, and page actions.
+  - `src/pages/` — Playwright **Page Object Model** (`BasePage`, `LoginPage`, `ProductsPage`, `CartPage`, `CheckoutPage`, `ContactPage`) encapsulating locators and page actions.
   - **Ad-Overlay Resilience:** `configured_page` aborts third-party ad requests (`#google_vignette`) via Playwright route interception so checkout/navigation flows stay deterministic in CI.
   - `src/utils/` — Environment-driven configuration (`Settings`) and UUID-backed unique payload generation (`build_unique_user`) so test runs never collide.
 - **Beyond Happy-Path Testing:** Covers positive CRUD workflows, parameterized search checks, HTTP method validation (`405`), missing parameter errors (`400`), unknown user handling (`404`), and invalid UI login feedback.
-- **Observability & CI/CD:** Generates self-contained HTML reports (`reports/report.html`), captures full-page screenshots automatically on UI failures (`reports/screenshots/`), and runs automatically via **GitHub Actions**.
+- **Observability & CI/CD:** Generates self-contained HTML reports (`reports/report.html`), captures full-page screenshots (`reports/screenshots/`) and Playwright traces (`test-results/`, open with `python -m playwright show-trace <trace.zip>`) automatically on UI failures, and runs automatically via **GitHub Actions**, which uploads both as artifacts. The GDPR consent banner is dismissed by a Playwright `add_locator_handler`, and the UI layer uses no fixed sleeps.
 
 ---
 
@@ -36,7 +36,7 @@ automationexercise-api-ui-automation/
 │   │   ├── schemas.py                # Pydantic v2 response contract models
 │   │   └── services.py               # CatalogApi & AccountApi endpoint wrappers
 │   ├── pages/
-│   │   ├── base_page.py              # BasePage with navigation & consent handling
+│   │   ├── base_page.py              # BasePage with navigation & overload retry
 │   │   ├── cart_page.py              # Shopping cart POM (/view_cart)
 │   │   ├── checkout_page.py          # Checkout, payment & invoice download POM (/checkout, /payment)
 │   │   ├── contact_page.py           # Contact Us form & alert dialog POM (/contact_us)
@@ -46,7 +46,7 @@ automationexercise-api-ui-automation/
 │       ├── config.py                 # .env-backed immutable Settings
 │       └── data_factory.py           # Collision-free UserPayload generator
 ├── tests/
-│   ├── conftest.py                   # API clients, POM fixtures, auto-cleanup & failure screenshots
+│   ├── conftest.py                   # API clients, POM fixtures, consent handler, auto-cleanup & failure screenshots
 │   ├── api/
 │   │   ├── test_catalog_api.py       # APIs 1–6 (products, brands, search, negative cases)
 │   │   └── test_account_api.py       # APIs 7–14 (login verification & full account CRUD)

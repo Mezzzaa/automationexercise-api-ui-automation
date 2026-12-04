@@ -42,3 +42,11 @@ jobs:
           name: pytest-test-report
           path: reports/
           retention-days: 14
+
+      - name: Upload Playwright traces (failures only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 14
