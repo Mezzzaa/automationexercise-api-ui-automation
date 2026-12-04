@@ -20,10 +20,10 @@ class Settings:
     """Immutable runtime settings loaded from environment variables."""
 
     base_url: str = os.getenv("BASE_URL", "https://automationexercise.com").rstrip("/")
-    api_timeout: int = int(os.getenv("API_TIMEOUT", "15"))
+    api_timeout: int = int(os.getenv("API_TIMEOUT", "25"))
     headless: bool = _parse_bool(os.getenv("HEADLESS"), default=True)
     slow_mo: int = int(os.getenv("SLOW_MO", "0"))
-    ui_timeout_ms: int = int(os.getenv("UI_TIMEOUT_MS", "15000"))
+    ui_timeout_ms: int = int(os.getenv("UI_TIMEOUT_MS", "30000"))
 
 
 settings = Settings()

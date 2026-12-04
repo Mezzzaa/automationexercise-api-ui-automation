@@ -18,7 +18,16 @@ class BasePage:
         """Navigate to a relative path and dismiss cookie consent if present."""
         target = f"{self.base_url}/{path.lstrip('/')}" if path != "/" else self.base_url
         self.page.goto(target, wait_until="domcontentloaded")
+        self._retry_if_overloaded()
         self._dismiss_consent_if_present()
+
+    def _retry_if_overloaded(self, retries: int = 2) -> None:
+        """Reload briefly if the public site returns a transient 'queue full' notice."""
+        for attempt in range(retries):
+            if "under heavy load" not in self.page.content().lower():
+                return
+            self.page.wait_for_timeout(1500 * (attempt + 1))
+            self.page.reload(wait_until="domcontentloaded")
 
     def _dismiss_consent_if_present(self) -> None:
         """Dismiss Funding Choices GDPR consent modal when shown."""
@@ -30,7 +39,12 @@ class BasePage:
         """Return a Playwright locator scoped to the current page."""
         return self.page.locator(selector)
 
-    def header_logged_in_text(self) -> str:
-        """Return the 'Logged in as <name>' header text when authenticated."""
-        banner = self.page.locator("header a", has_text="Logged in as")
-        return banner.inner_text().strip()
+    @property
+    def logged_in_banner(self) -> Locator:
+        """Locator for the 'Logged in as <name>' header link."""
+        return self.page.locator("header a", has_text="Logged in as")
+
+    @property
+    def logout_link(self) -> Locator:
+        """Locator for the authenticated Logout header link."""
+        return self.page.locator('header a[href="/logout"]')

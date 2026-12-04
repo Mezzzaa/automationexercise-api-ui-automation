@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from playwright.sync_api import expect
 import pytest
 
 from api.schemas import ApiMessageResponse, ProductsListResponse
@@ -21,11 +22,11 @@ def test_api_provisioned_user_can_login_and_logout_via_ui(
     login_page.open_login()
     login_page.login(provisioned_user.email, provisioned_user.password)
 
-    assert login_page.is_logged_in()
-    assert provisioned_user.name in login_page.header_logged_in_text()
+    expect(login_page.logout_link).to_be_visible()
+    expect(login_page.logged_in_banner).to_contain_text(provisioned_user.name)
 
     login_page.logout()
-    assert not login_page.is_logged_in()
+    expect(login_page.logout_link).to_be_hidden()
 
 
 @pytest.mark.hybrid
@@ -41,6 +42,7 @@ def test_ui_product_search_matches_api_catalog(
 
     products_page.open_products()
     products_page.search(query)
+    expect(products_page.product_titles).to_have_count(len(api_products))
     ui_names = set(products_page.get_visible_product_names())
 
     assert len(expected_names) > 0
@@ -65,5 +67,5 @@ def test_api_updated_profile_reflects_on_ui_login(
     login_page.open_login()
     login_page.login(provisioned_user.email, provisioned_user.password)
 
-    assert login_page.is_logged_in()
-    assert updated_name in login_page.header_logged_in_text()
+    expect(login_page.logout_link).to_be_visible()
+    expect(login_page.logged_in_banner).to_contain_text(updated_name)
