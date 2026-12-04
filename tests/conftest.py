@@ -88,6 +88,12 @@ def configured_page(page: Page) -> Page:
         "**/*adservice.google*/**",
     ):
         page.route(ad_pattern, lambda route: route.abort())
+    # Playwright clicks the GDPR consent button whenever it appears and blocks an
+    # action or assertion, so no page object needs "if visible, click" checks.
+    page.add_locator_handler(
+        page.locator("button.fc-cta-consent").first,
+        lambda consent_button: consent_button.click(),
+    )
     return page
 
 

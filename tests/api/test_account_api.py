@@ -45,13 +45,16 @@ def test_account_crud_lifecycle(account_api: AccountApi) -> None:
         assert refetched_body.user.city == "Austin"
         assert refetched_body.user.company == "Updated QA Labs"
     finally:
-        # 5. Delete account
+        # 5. Always delete the account; assertions stay outside `finally` so a
+        # cleanup failure can never hide the original test failure.
         deleted = account_api.delete_account(user.email, user.password)
-        deleted_body = ApiMessageResponse.model_validate(deleted.body)
-        assert deleted_body.responseCode == 200
-        assert "deleted" in deleted_body.message.lower()
 
-    # 6. Confirm deleted account is no longer found
+    # 6. Verify the delete response (only reached if steps 2-4 passed)
+    deleted_body = ApiMessageResponse.model_validate(deleted.body)
+    assert deleted_body.responseCode == 200
+    assert "deleted" in deleted_body.message.lower()
+
+    # 7. Confirm deleted account is no longer found
     after_delete = account_api.get_user_detail_by_email(user.email)
     after_delete_body = ApiMessageResponse.model_validate(after_delete.body)
     assert after_delete_body.responseCode == 404
