@@ -1,0 +1,35 @@
+[project]
+name = "automationexercise-api-ui-automation"
+version = "0.1.0"
+description = "API + UI Hybrid Test Automation Framework targeting automationexercise.com"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "pytest>=8.3,<10.0",
+    "requests>=2.32,<3.0",
+    "pydantic>=2.10,<3.0",
+    "playwright>=1.49,<2.0",
+    "pytest-playwright>=0.6,<1.0",
+    "pytest-html>=4.1,<5.0",
+    "python-dotenv>=1.0,<2.0",
+]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.9,<1.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "PT"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["api", "pages", "utils"]
+force-sort-within-sections = true

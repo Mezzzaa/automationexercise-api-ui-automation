@@ -20,7 +20,7 @@ Designed to demonstrate production-style QA engineering practices: layered archi
   - **Ad-Overlay Resilience:** `configured_page` aborts third-party ad requests (`#google_vignette`) via Playwright route interception so checkout/navigation flows stay deterministic in CI.
   - `src/utils/` — Environment-driven configuration (`Settings`) and UUID-backed unique payload generation (`build_unique_user`) so test runs never collide.
 - **Beyond Happy-Path Testing:** Covers positive CRUD workflows, parameterized search checks, HTTP method validation (`405`), missing parameter errors (`400`), unknown user handling (`404`), and invalid UI login feedback.
-- **Observability & CI/CD:** Generates self-contained HTML reports (`reports/report.html`), captures full-page screenshots (`reports/screenshots/`) and Playwright traces (`test-results/`, open with `python -m playwright show-trace <trace.zip>`) automatically on UI failures, and runs automatically via **GitHub Actions**, which uploads both as artifacts. The GDPR consent banner is dismissed by a Playwright `add_locator_handler`, and the UI layer uses no fixed sleeps.
+- **Observability & CI/CD:** Generates self-contained HTML reports (`reports/report.html`), captures full-page screenshots (`reports/screenshots/`) and Playwright traces (`test-results/`, open with `uv run playwright show-trace <trace.zip>`) automatically on UI failures, and runs **Ruff** lint/format checks plus the full test suite via **GitHub Actions** using a pinned `uv.lock`, uploading reports and failure artifacts. The GDPR consent banner is dismissed by a Playwright `add_locator_handler`, and the UI layer uses no fixed sleeps.
 
 ---
 
@@ -56,8 +56,9 @@ automationexercise-api-ui-automation/
 │       ├── test_api_ui_hybrid.py     # API setup/mutation -> UI verification -> API teardown
 │       └── test_checkout_e2e.py      # Full E2E checkout, payment & invoice file verification
 ├── .env.example
+├── pyproject.toml
 ├── pytest.ini
-└── requirements.txt
+└── uv.lock
 ```
 
 ---
@@ -74,27 +75,16 @@ automationexercise-api-ui-automation/
 
 ## Local Setup & Running Tests
 
-### 1. Create and activate a virtual environment
+### 1. Install dependencies from the lockfile with [uv](https://docs.astral.sh/uv/)
 
 ```bash
-python -m venv .venv
+uv sync --locked
 ```
 
-On Windows PowerShell:
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-On macOS / Linux:
-```bash
-source .venv/bin/activate
-```
-
-### 2. Install dependencies and Playwright Chromium
+### 2. Install Playwright Chromium
 
 ```bash
-python -m pip install -r requirements.txt
-python -m playwright install chromium
+uv run playwright install chromium
 ```
 
 ### 3. Configure environment (optional)
@@ -103,26 +93,33 @@ python -m playwright install chromium
 cp .env.example .env
 ```
 
-### 4. Run tests
+### 4. Lint & format checks (Ruff)
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+```
+
+### 5. Run tests
 
 ```bash
 # Run the full API + UI + Hybrid suite
-python -m pytest
+uv run pytest
 
 # Run by layer / marker
-python -m pytest -m api
-python -m pytest -m ui
-python -m pytest -m hybrid
-python -m pytest -m smoke
-python -m pytest -m negative
+uv run pytest -m api
+uv run pytest -m ui
+uv run pytest -m hybrid
+uv run pytest -m smoke
+uv run pytest -m negative
 
 # Run UI & Hybrid tests in a visible browser window (optional slow-mo in ms)
-python -m pytest -m "ui or hybrid" --headed --slowmo 200
+uv run pytest -m "ui or hybrid" --headed --slowmo 200
 ```
 
-> **Windows Note:** If Windows Application Control blocks `.venv\Scripts\pytest.exe` or `Activate.ps1`, invoke Python directly inside the virtual environment:
+> **Windows Note:** If Windows Application Control blocks `.venv\Scripts\pytest.exe`, invoke Python as a module instead:
 > ```powershell
-> .\.venv\Scripts\python.exe -m pytest
+> uv run python -m pytest
 > ```
 
 After execution, open `reports/report.html` in any browser to view the self-contained test report.
