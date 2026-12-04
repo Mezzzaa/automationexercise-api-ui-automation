@@ -57,3 +57,25 @@ def build_unique_user(prefix: str = "qa_user") -> UserPayload:
         city="Los Angeles",
         mobile_number="5550109988",
     )
+
+
+@dataclass(frozen=True)
+class PaymentPayload:
+    """Test card details for /payment form submission."""
+
+    name_on_card: str
+    card_number: str
+    cvc: str
+    expiry_month: str
+    expiry_year: str
+
+
+def build_test_payment(cardholder_name: str) -> PaymentPayload:
+    """Return non-sensitive test card details for demo checkout."""
+    return PaymentPayload(
+        name_on_card=cardholder_name,
+        card_number="4111111111111111",
+        cvc="123",
+        expiry_month="12",
+        expiry_year="2028",
+    )

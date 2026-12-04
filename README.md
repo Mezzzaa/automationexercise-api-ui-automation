@@ -16,7 +16,8 @@ Designed to demonstrate production-style QA engineering practices: layered archi
 - **Hybrid Testing Strategy:** Uses REST API calls (`POST /api/createAccount`, `PUT /api/updateAccount`, `DELETE /api/deleteAccount`) for fast, deterministic test-data setup and teardown while reserving Playwright browser sessions for user-facing verification.
 - **Layered Separation of Concerns:**
   - `src/api/` — Reusable `requests.Session` HTTP client (`ApiClient`), domain service wrappers (`CatalogApi`, `AccountApi`), and **Pydantic v2** contract schemas (`ProductsListResponse`, `BrandsListResponse`, `UserDetailResponse`, `ApiMessageResponse`).
-  - `src/pages/` — Playwright **Page Object Model** (`BasePage`, `LoginPage`, `ProductsPage`, `CartPage`, `ContactPage`) encapsulating locators, cookie-consent dismissal, and page actions.
+  - `src/pages/` — Playwright **Page Object Model** (`BasePage`, `LoginPage`, `ProductsPage`, `CartPage`, `CheckoutPage`, `ContactPage`) encapsulating locators, cookie-consent dismissal, and page actions.
+  - **Ad-Overlay Resilience:** `configured_page` aborts third-party ad requests (`#google_vignette`) via Playwright route interception so checkout/navigation flows stay deterministic in CI.
   - `src/utils/` — Environment-driven configuration (`Settings`) and UUID-backed unique payload generation (`build_unique_user`) so test runs never collide.
 - **Beyond Happy-Path Testing:** Covers positive CRUD workflows, parameterized search checks, HTTP method validation (`405`), missing parameter errors (`400`), unknown user handling (`404`), and invalid UI login feedback.
 - **Observability & CI/CD:** Generates self-contained HTML reports (`reports/report.html`), captures full-page screenshots automatically on UI failures (`reports/screenshots/`), and runs automatically via **GitHub Actions**.
@@ -37,6 +38,7 @@ automationexercise-api-ui-automation/
 │   ├── pages/
 │   │   ├── base_page.py              # BasePage with navigation & consent handling
 │   │   ├── cart_page.py              # Shopping cart POM (/view_cart)
+│   │   ├── checkout_page.py          # Checkout, payment & invoice download POM (/checkout, /payment)
 │   │   ├── contact_page.py           # Contact Us form & alert dialog POM (/contact_us)
 │   │   ├── login_page.py             # Login / Logout POM (/login)
 │   │   └── products_page.py          # Catalog search & add-to-cart POM (/products)
@@ -51,7 +53,8 @@ automationexercise-api-ui-automation/
 │   ├── ui/
 │   │   └── test_storefront_ui.py     # Pure Playwright UI E2E scenarios
 │   └── hybrid/
-│       └── test_api_ui_hybrid.py     # API setup/mutation -> UI verification -> API teardown
+│       ├── test_api_ui_hybrid.py     # API setup/mutation -> UI verification -> API teardown
+│       └── test_checkout_e2e.py      # Full E2E checkout, payment & invoice file verification
 ├── .env.example
 ├── pytest.ini
 └── requirements.txt
@@ -65,7 +68,7 @@ automationexercise-api-ui-automation/
 | :--- | :--- | :--- |
 | **REST API** | `api` | Products & brands schema validation, parameterized product search, missing parameter (`400`), unsupported HTTP methods (`405`), login verification (`200`/`400`/`404`/`405`), full account lifecycle (`Create -> Get -> Update -> Verify -> Delete -> 404`) |
 | **Browser UI** | `ui` | Product search rendering, add-to-cart & remove-from-cart empty state, Contact Us form + JS confirm dialog handling, invalid login validation error |
-| **Hybrid** | `hybrid` | API-provisioned user UI login/logout + API teardown, UI search results cross-verified against `POST /api/searchProduct`, API profile update (`PUT /api/updateAccount`) reflected immediately in UI session |
+| **Hybrid** | `hybrid` | API-provisioned user UI login/logout + API teardown, UI search results cross-verified against `POST /api/searchProduct`, API profile update (`PUT /api/updateAccount`) reflected in UI session, and full E2E checkout + payment + `invoice.txt` verification |
 
 ---
 
@@ -112,6 +115,9 @@ python -m pytest -m ui
 python -m pytest -m hybrid
 python -m pytest -m smoke
 python -m pytest -m negative
+
+# Run UI & Hybrid tests in a visible browser window (optional slow-mo in ms)
+python -m pytest -m "ui or hybrid" --headed --slowmo 200
 ```
 
 > **Windows Note:** If Windows Application Control blocks `.venv\Scripts\pytest.exe` or `Activate.ps1`, invoke Python directly inside the virtual environment:

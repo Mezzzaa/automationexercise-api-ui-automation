@@ -60,16 +60,32 @@ class ApiClient:
         """Send an HTTP request with transient-error retries and decode JSON."""
         url = f"{self.base_url}/{path.lstrip('/')}"
         last_response: requests.Response | None = None
+        last_error: requests.RequestException | None = None
 
         for attempt in range(retries + 1):
-            response = self.session.request(
-                method=method.upper(),
-                url=url,
-                params=params,
-                data=data,
-                json=json,
-                timeout=self.timeout,
-            )
+            try:
+                response = self.session.request(
+                    method=method.upper(),
+                    url=url,
+                    params=params,
+                    data=data,
+                    json=json,
+                    timeout=self.timeout,
+                )
+            except requests.RequestException as exc:
+                last_error = exc
+                logger.warning(
+                    "%s %s attempt %d failed: %s",
+                    method.upper(),
+                    url,
+                    attempt + 1,
+                    exc,
+                )
+                if attempt < retries:
+                    time.sleep(0.5 * (attempt + 1))
+                    continue
+                raise
+
             last_response = response
             elapsed_ms = round(response.elapsed.total_seconds() * 1000, 2)
             logger.info(
@@ -100,6 +116,8 @@ class ApiClient:
             if attempt < retries:
                 time.sleep(0.5 * (attempt + 1))
 
+        if last_response is None and last_error is not None:
+            raise last_error
         assert last_response is not None
         snippet = last_response.text[:200].replace("\n", " ")
         raise ValueError(

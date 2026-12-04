@@ -2,34 +2,33 @@
 
 from __future__ import annotations
 
+from playwright.sync_api import Locator
+
 from pages.base_page import BasePage
 
 
 class LoginPage(BasePage):
-    """Encapsulates login, logout, and authentication feedback selectors."""
+    """Encapsulates login, logout, and authentication feedback locators."""
 
     PATH = "/login"
+
+    @property
+    def login_error(self) -> Locator:
+        """Locator for the inline invalid-credentials validation message."""
+        return self.locator(".login-form p")
 
     def open_login(self) -> None:
         """Open the login/signup page."""
         self.open(self.PATH)
 
     def login(self, email: str, password: str) -> None:
-        """Fill credentials and submit the login form."""
+        """Fill credentials, submit the login form, and wait for redirect or error."""
         self.locator('[data-qa="login-email"]').fill(email)
         self.locator('[data-qa="login-password"]').fill(password)
-        with self.page.expect_navigation(wait_until="domcontentloaded"):
-            self.locator('[data-qa="login-button"]').click()
-
-    def get_login_error_message(self) -> str:
-        """Return inline validation error shown for invalid credentials."""
-        return self.locator(".login-form p").inner_text().strip()
-
-    def is_logged_in(self) -> bool:
-        """Return True if the authenticated header link is visible."""
-        return self.locator('header a[href="/logout"]').is_visible()
+        self.locator('[data-qa="login-button"]').click()
+        self.logout_link.or_(self.login_error).wait_for(state="visible")
 
     def logout(self) -> None:
-        """Click the Logout header link."""
-        with self.page.expect_navigation(wait_until="domcontentloaded"):
-            self.locator('header a[href="/logout"]').click()
+        """Click the Logout header link and wait for redirect to /login."""
+        self.logout_link.click()
+        self.page.wait_for_url("**/login", wait_until="domcontentloaded")

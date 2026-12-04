@@ -3,29 +3,38 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+import logging
 from pathlib import Path
 from typing import Any
 
 import pytest
-from playwright.sync_api import Page
+from playwright.sync_api import Page, expect
 
 from api.client import ApiClient
 from api.services import AccountApi, CatalogApi
 from pages.cart_page import CartPage
+from pages.checkout_page import CheckoutPage
 from pages.contact_page import ContactPage
 from pages.login_page import LoginPage
 from pages.products_page import ProductsPage
 from utils.config import settings
 from utils.data_factory import UserPayload, build_unique_user
 
+logger = logging.getLogger(__name__)
+
 
 @pytest.fixture(scope="session")
-def browser_type_launch_args(browser_type_launch_args: dict[str, Any]) -> dict[str, Any]:
-    """Configure Playwright Chromium launch options from environment settings."""
+def browser_type_launch_args(
+    browser_type_launch_args: dict[str, Any],
+    pytestconfig: pytest.Config,
+) -> dict[str, Any]:
+    """Configure Chromium launch options; CLI flags (--headed, --slowmo) override .env."""
+    headed_cli = bool(pytestconfig.getoption("--headed", default=False))
+    slowmo_cli = pytestconfig.getoption("--slowmo", default=0) or 0
     return {
         **browser_type_launch_args,
-        "headless": settings.headless,
-        "slow_mo": settings.slow_mo,
+        "headless": False if headed_cli else settings.headless,
+        "slow_mo": slowmo_cli or settings.slow_mo,
     }
 
 
@@ -61,13 +70,24 @@ def provisioned_user(account_api: AccountApi) -> Generator[UserPayload, None, No
     try:
         yield user
     finally:
-        account_api.delete_account(user.email, user.password)
+        try:
+            account_api.delete_account(user.email, user.password)
+        except Exception as exc:  # pragma: no cover - best-effort cleanup
+            logger.warning("Best-effort user cleanup failed for %s: %s", user.email, exc)
 
 
 @pytest.fixture
 def configured_page(page: Page) -> Page:
-    """Apply consistent default timeouts to Playwright's page fixture."""
+    """Apply default timeouts and block third-party ad overlays (e.g. #google_vignette)."""
+    expect.set_options(timeout=settings.ui_timeout_ms)
     page.set_default_timeout(settings.ui_timeout_ms)
+    for ad_pattern in (
+        "**/*googlesyndication.com/**",
+        "**/*doubleclick.net/**",
+        "**/*googleadservices.com/**",
+        "**/*adservice.google*/**",
+    ):
+        page.route(ad_pattern, lambda route: route.abort())
     return page
 
 
@@ -90,6 +110,12 @@ def cart_page(configured_page: Page) -> CartPage:
 
 
 @pytest.fixture
+def checkout_page(configured_page: Page) -> CheckoutPage:
+    """Provide CheckoutPage Page Object."""
+    return CheckoutPage(configured_page)
+
+
+@pytest.fixture
 def contact_page(configured_page: Page) -> ContactPage:
     """Provide ContactPage Page Object."""
     return ContactPage(configured_page)
@@ -107,4 +133,12 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[Any]):
             screenshots_dir = Path("reports") / "screenshots"
             screenshots_dir.mkdir(parents=True, exist_ok=True)
             safe_name = item.name.replace("/", "_").replace("[", "_").replace("]", "")
-            page.screenshot(path=str(screenshots_dir / f"{safe_name}.png"), full_page=True)
+            try:
+                page.screenshot(
+                    path=str(screenshots_dir / f"{safe_name}.png"),
+                    full_page=True,
+                    animations="disabled",
+                    timeout=5000,
+                )
+            except Exception as exc:  # pragma: no cover - never abort pytest on screenshot failure
+                logger.warning("Could not capture failure screenshot for %s: %s", item.name, exc)
