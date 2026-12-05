@@ -25,9 +25,7 @@ def test_search_product_displays_relevant_results(products_page: ProductsPage) -
 
 
 @pytest.mark.ui
-def test_add_and_remove_product_from_cart(
-    products_page: ProductsPage, cart_page: CartPage
-) -> None:
+def test_add_and_remove_product_from_cart(products_page: ProductsPage, cart_page: CartPage) -> None:
     """Adding a product to cart shows it in /view_cart and deleting empties the cart."""
     products_page.open_products()
     added_name = products_page.add_first_product_to_cart_and_view_cart()
@@ -64,6 +62,4 @@ def test_invalid_login_shows_validation_error(login_page: LoginPage) -> None:
     login_page.login("invalid_qa_user@example.test", "wrong-password-123")
 
     expect(login_page.logout_link).to_be_hidden()
-    expect(login_page.login_error).to_contain_text(
-        re.compile(r"incorrect", re.IGNORECASE)
-    )
+    expect(login_page.login_error).to_contain_text(re.compile(r"incorrect", re.IGNORECASE))

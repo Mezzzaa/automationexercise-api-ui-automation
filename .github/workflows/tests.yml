@@ -20,20 +20,27 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-          cache: pip
 
-      - name: Install dependencies
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (locked)
+        run: uv sync --locked
+
+      - name: Lint and format check (Ruff)
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements.txt
+          uv run --no-sync ruff check .
+          uv run --no-sync ruff format --check .
 
       - name: Install Playwright Chromium
-        run: python -m playwright install chromium --with-deps
+        run: uv run --no-sync playwright install chromium --with-deps
 
       - name: Run API, UI, and Hybrid tests
         env:
           HEADLESS: "true"
-        run: python -m pytest
+        run: uv run --no-sync pytest
 
       - name: Upload HTML report and failure screenshots
         if: always()

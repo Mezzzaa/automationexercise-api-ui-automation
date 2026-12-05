@@ -7,8 +7,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
-import pytest
 from playwright.sync_api import Page, expect
+import pytest
 
 from api.client import ApiClient
 from api.services import AccountApi, CatalogApi
@@ -39,7 +39,7 @@ def browser_type_launch_args(
 
 
 @pytest.fixture(scope="session")
-def api_client() -> Generator[ApiClient, None, None]:
+def api_client() -> Generator[ApiClient]:
     """Provide a session-scoped HTTP client for REST API requests."""
     client = ApiClient()
     yield client
@@ -59,13 +59,11 @@ def account_api(api_client: ApiClient) -> AccountApi:
 
 
 @pytest.fixture
-def provisioned_user(account_api: AccountApi) -> Generator[UserPayload, None, None]:
+def provisioned_user(account_api: AccountApi) -> Generator[UserPayload]:
     """Create an isolated test user via API before the test and delete it afterwards."""
     user = build_unique_user()
     create_resp = account_api.create_account(user)
-    assert create_resp.response_code == 201, (
-        f"Failed to provision user via API: {create_resp.body}"
-    )
+    assert create_resp.response_code == 201, f"Failed to provision user via API: {create_resp.body}"
 
     try:
         yield user

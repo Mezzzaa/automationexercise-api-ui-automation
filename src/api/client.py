@@ -6,6 +6,7 @@ from dataclasses import dataclass
 import logging
 import time
 from typing import Any
+
 import requests
 
 from utils.config import settings
