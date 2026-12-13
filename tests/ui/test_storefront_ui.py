@@ -12,8 +12,9 @@ from pages.contact_page import ContactPage
 from pages.login_page import LoginPage
 from pages.products_page import ProductsPage
 
+pytestmark = pytest.mark.ui
 
-@pytest.mark.ui
+
 @pytest.mark.smoke
 def test_search_product_displays_relevant_results(products_page: ProductsPage) -> None:
     """Searching for a known product renders matching items on /products."""
@@ -24,7 +25,6 @@ def test_search_product_displays_relevant_results(products_page: ProductsPage) -
     expect(products_page.product_titles.filter(has_text="Blue Top").first).to_be_visible()
 
 
-@pytest.mark.ui
 def test_add_and_remove_product_from_cart(products_page: ProductsPage, cart_page: CartPage) -> None:
     """Adding a product to cart shows it in /view_cart and deleting empties the cart."""
     products_page.open_products()
@@ -37,7 +37,6 @@ def test_add_and_remove_product_from_cart(products_page: ProductsPage, cart_page
     expect(cart_page.empty_cart_banner).to_be_visible()
 
 
-@pytest.mark.ui
 def test_contact_us_form_submission(contact_page: ContactPage) -> None:
     """Submitting the Contact Us form shows the confirmation banner."""
     contact_page.open_contact()
@@ -54,7 +53,6 @@ def test_contact_us_form_submission(contact_page: ContactPage) -> None:
     )
 
 
-@pytest.mark.ui
 @pytest.mark.negative
 def test_invalid_login_shows_validation_error(login_page: LoginPage) -> None:
     """Invalid credentials display an inline validation error without logging in."""

@@ -14,8 +14,9 @@ from pages.login_page import LoginPage
 from pages.products_page import ProductsPage
 from utils.data_factory import UserPayload, build_test_payment
 
+pytestmark = pytest.mark.hybrid
 
-@pytest.mark.hybrid
+
 @pytest.mark.smoke
 def test_api_provisioned_user_checkout_and_invoice_download(
     provisioned_user: UserPayload,

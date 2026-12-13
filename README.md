@@ -103,7 +103,7 @@ uv run ruff format --check .
 ### 5. Run tests
 
 ```bash
-# Run the full API + UI + Hybrid suite
+# Run the full API + UI + Hybrid suite (parallelized via pytest-xdist `-n auto`)
 uv run pytest
 
 # Run by layer / marker
@@ -113,8 +113,8 @@ uv run pytest -m hybrid
 uv run pytest -m smoke
 uv run pytest -m negative
 
-# Run UI & Hybrid tests in a visible browser window (optional slow-mo in ms)
-uv run pytest -m "ui or hybrid" --headed --slowmo 200
+# Run UI & Hybrid tests sequentially in a visible browser window (optional slow-mo in ms)
+uv run pytest -m "ui or hybrid" -n 0 --headed --slowmo 200
 ```
 
 > **Windows Note:** If Windows Application Control blocks `.venv\Scripts\pytest.exe`, invoke Python as a module instead:

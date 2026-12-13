@@ -11,8 +11,9 @@ from pages.login_page import LoginPage
 from pages.products_page import ProductsPage
 from utils.data_factory import UserPayload
 
+pytestmark = pytest.mark.hybrid
 
-@pytest.mark.hybrid
+
 @pytest.mark.smoke
 def test_api_provisioned_user_can_login_and_logout_via_ui(
     provisioned_user: UserPayload,
@@ -29,7 +30,6 @@ def test_api_provisioned_user_can_login_and_logout_via_ui(
     expect(login_page.logout_link).to_be_hidden()
 
 
-@pytest.mark.hybrid
 def test_ui_product_search_matches_api_catalog(
     catalog_api: CatalogApi,
     products_page: ProductsPage,
@@ -49,7 +49,6 @@ def test_ui_product_search_matches_api_catalog(
     assert ui_names == expected_names
 
 
-@pytest.mark.hybrid
 def test_api_updated_profile_reflects_on_ui_login(
     account_api: AccountApi,
     provisioned_user: UserPayload,
