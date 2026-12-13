@@ -7,8 +7,9 @@ import pytest
 from api.schemas import ApiMessageResponse, BrandsListResponse, ProductsListResponse
 from api.services import CatalogApi
 
+pytestmark = pytest.mark.api
 
-@pytest.mark.api
+
 @pytest.mark.smoke
 def test_get_products_list_matches_schema(catalog_api: CatalogApi) -> None:
     """API 1: GET /api/productsList returns HTTP 200 and valid product schema."""
@@ -20,7 +21,6 @@ def test_get_products_list_matches_schema(catalog_api: CatalogApi) -> None:
     assert len(parsed.products) > 0
 
 
-@pytest.mark.api
 @pytest.mark.negative
 def test_post_products_list_returns_method_not_supported(catalog_api: CatalogApi) -> None:
     """API 2: POST /api/productsList rejects unsupported HTTP method with 405."""
@@ -32,7 +32,6 @@ def test_post_products_list_returns_method_not_supported(catalog_api: CatalogApi
     assert "not supported" in parsed.message.lower()
 
 
-@pytest.mark.api
 @pytest.mark.smoke
 def test_get_brands_list_matches_schema(catalog_api: CatalogApi) -> None:
     """API 3: GET /api/brandsList returns HTTP 200 and valid brand schema."""
@@ -44,7 +43,6 @@ def test_get_brands_list_matches_schema(catalog_api: CatalogApi) -> None:
     assert len(parsed.brands) > 0
 
 
-@pytest.mark.api
 @pytest.mark.negative
 def test_put_brands_list_returns_method_not_supported(catalog_api: CatalogApi) -> None:
     """API 4: PUT /api/brandsList rejects unsupported HTTP method with 405."""
@@ -56,7 +54,6 @@ def test_put_brands_list_returns_method_not_supported(catalog_api: CatalogApi) -
     assert "not supported" in parsed.message.lower()
 
 
-@pytest.mark.api
 @pytest.mark.parametrize("keyword", ["top", "tshirt", "jeans"])
 def test_search_product_returns_matching_items(catalog_api: CatalogApi, keyword: str) -> None:
     """API 5: POST /api/searchProduct returns matching catalog entries."""
@@ -68,7 +65,6 @@ def test_search_product_returns_matching_items(catalog_api: CatalogApi, keyword:
     assert len(parsed.products) > 0
 
 
-@pytest.mark.api
 @pytest.mark.negative
 def test_search_product_without_parameter_returns_400(catalog_api: CatalogApi) -> None:
     """API 6: POST /api/searchProduct without search_product returns 400."""

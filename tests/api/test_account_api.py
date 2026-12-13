@@ -8,8 +8,9 @@ from api.schemas import ApiMessageResponse, UserDetailResponse
 from api.services import AccountApi
 from utils.data_factory import UserPayload, build_unique_user
 
+pytestmark = pytest.mark.api
 
-@pytest.mark.api
+
 @pytest.mark.smoke
 def test_account_crud_lifecycle(account_api: AccountApi) -> None:
     """APIs 11-14: Create -> Get -> Update -> Verify -> Delete -> Confirm 404."""
@@ -60,7 +61,6 @@ def test_account_crud_lifecycle(account_api: AccountApi) -> None:
     assert after_delete_body.responseCode == 404
 
 
-@pytest.mark.api
 def test_verify_login_with_valid_credentials(
     account_api: AccountApi, provisioned_user: UserPayload
 ) -> None:
@@ -73,7 +73,6 @@ def test_verify_login_with_valid_credentials(
     assert "user exists" in parsed.message.lower()
 
 
-@pytest.mark.api
 @pytest.mark.negative
 def test_verify_login_with_invalid_credentials_returns_404(account_api: AccountApi) -> None:
     """API 10: POST /api/verifyLogin returns 404 for unknown credentials."""
@@ -85,7 +84,6 @@ def test_verify_login_with_invalid_credentials_returns_404(account_api: AccountA
     assert "not found" in parsed.message.lower()
 
 
-@pytest.mark.api
 @pytest.mark.negative
 def test_verify_login_missing_email_returns_400(account_api: AccountApi) -> None:
     """API 8: POST /api/verifyLogin without email parameter returns 400."""
@@ -97,7 +95,6 @@ def test_verify_login_missing_email_returns_400(account_api: AccountApi) -> None
     assert "email or password" in parsed.message.lower()
 
 
-@pytest.mark.api
 @pytest.mark.negative
 def test_delete_verify_login_returns_405(account_api: AccountApi) -> None:
     """API 9: DELETE /api/verifyLogin rejects unsupported HTTP method with 405."""
