@@ -21,6 +21,19 @@ def test_get_products_list_matches_schema(catalog_api: CatalogApi) -> None:
     assert len(parsed.products) > 0
 
 
+@pytest.mark.xfail(
+    reason="Site bug #8: JSON is sent with Content-Type text/html",
+    raises=AssertionError,
+    strict=True,
+)
+def test_get_products_list_content_type_is_json(catalog_api: CatalogApi) -> None:
+    """API 1: GET /api/productsList labels its JSON body as application/json."""
+    response = catalog_api.get_products_list()
+
+    assert response.http_status == 200
+    assert response.headers["Content-Type"].startswith("application/json")
+
+
 @pytest.mark.negative
 def test_post_products_list_returns_method_not_supported(catalog_api: CatalogApi) -> None:
     """API 2: POST /api/productsList rejects unsupported HTTP method with 405."""
