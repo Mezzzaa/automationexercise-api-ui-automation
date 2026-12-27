@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 import logging
 import time
@@ -22,6 +23,7 @@ class ApiResponse:
     body: dict[str, Any]
     raw_text: str
     elapsed_ms: float
+    headers: Mapping[str, str]
 
     @property
     def response_code(self) -> int | None:
@@ -112,6 +114,7 @@ class ApiClient:
                     body=parsed,
                     raw_text=response.text,
                     elapsed_ms=elapsed_ms,
+                    headers=response.headers,
                 )
 
             if attempt < retries:

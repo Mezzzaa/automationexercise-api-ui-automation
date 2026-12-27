@@ -3,7 +3,7 @@
 Written test cases for the automated suite in this repo. Each case links to the pytest test that automates it, so you can trace a requirement to its test and back.
 
 - **System under test:** https://automationexercise.com (UI) and its public REST API (`/api/*`)
-- **Total:** 21 automated test cases (13 API, 4 UI, 4 hybrid)
+- **Total:** 22 automated test cases (14 API, 4 UI, 4 hybrid)
 - **Markers:** `api`, `ui`, `hybrid` (layer, set per file with `pytestmark`), `smoke` (critical path), `negative` (error handling)
 - **Run a subset:** `pytest -m smoke`, `pytest -m "api and negative"`, `pytest -m hybrid`
 
@@ -24,6 +24,7 @@ Written test cases for the automated suite in this repo. Each case links to the 
 | TC-API-09 | DELETE to verify login is rejected | API | negative | `tests/api/test_account_api.py::test_delete_verify_login_returns_405` |
 | TC-API-10 | Verify login with invalid credentials | API | negative | `tests/api/test_account_api.py::test_verify_login_with_invalid_credentials_returns_404` |
 | TC-API-11 | Account CRUD lifecycle (create, read, update, delete) | API | smoke | `tests/api/test_account_api.py::test_account_crud_lifecycle` |
+| TC-API-12 | Products list Content-Type is JSON (known bug) | API | xfail | `tests/api/test_catalog_api.py::test_get_products_list_content_type_is_json` |
 | TC-UI-01 | Search product shows relevant results | UI | smoke | `tests/ui/test_storefront_ui.py::test_search_product_displays_relevant_results` |
 | TC-UI-02 | Add product to cart, then remove it | UI | | `tests/ui/test_storefront_ui.py::test_add_and_remove_product_from_cart` |
 | TC-UI-03 | Submit the Contact Us form | UI | | `tests/ui/test_storefront_ui.py::test_contact_us_form_submission` |
@@ -33,7 +34,7 @@ Written test cases for the automated suite in this repo. Each case links to the 
 | TC-HYB-03 | Name changed via API shows in the UI after login | Hybrid | | `tests/hybrid/test_api_ui_hybrid.py::test_api_updated_profile_reflects_on_ui_login` |
 | TC-HYB-04 | Checkout, payment and invoice download for an API-created user | Hybrid | smoke | `tests/hybrid/test_checkout_e2e.py::test_api_provisioned_user_checkout_and_invoice_download` |
 
-TC-API-05 runs 3 times (one per keyword), so 19 test cases produce 21 pytest results.
+TC-API-05 runs 3 times (one per keyword), so 20 test cases produce 22 pytest results. One of them, TC-API-12, is an expected failure (`xfail`) because of a known site bug.
 
 ## Shared preconditions
 
@@ -142,6 +143,16 @@ TC-API-05 runs 3 times (one per keyword), so 19 test cases produce 21 pytest res
   4. City is "Austin" and company is "Updated QA Labs" (the update was saved).
   5. `responseCode` 200, message contains "deleted".
   6. `responseCode` 404 (the account is gone).
+
+### TC-API-12: Products list Content-Type is JSON
+- **Markers:** api, xfail (strict)
+- **Preconditions:** PRE-1
+- **Steps:**
+  1. Send `GET /api/productsList`.
+  2. Read the `Content-Type` response header.
+- **Expected result:** HTTP status 200 and `Content-Type` starts with `application/json`.
+- **Actual result:** `Content-Type` is `text/html; charset=utf-8`, although the body is JSON.
+- **Status:** known site bug, [issue #8](https://github.com/Mezzzaa/automationexercise-api-ui-automation/issues/8). Found by manual testing in Postman. The strict `xfail` makes the run fail if the site fixes the bug, as a reminder to remove the mark.
 
 ---
 
