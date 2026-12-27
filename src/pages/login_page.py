@@ -26,7 +26,10 @@ class LoginPage(BasePage):
         self.locator('[data-qa="login-email"]').fill(email)
         self.locator('[data-qa="login-password"]').fill(password)
         self.locator('[data-qa="login-button"]').click()
-        self.logout_link.or_(self.login_error).wait_for(state="visible")
+        login_result = self.logout_link.or_(self.login_error)
+        login_result.or_(self.overload_notice).wait_for(state="visible")
+        self._retry_if_overloaded()
+        login_result.wait_for(state="visible")
 
     def logout(self) -> None:
         """Click the Logout header link and wait for redirect to /login."""

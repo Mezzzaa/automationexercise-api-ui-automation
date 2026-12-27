@@ -20,19 +20,23 @@ class BasePage:
         self.page.goto(target, wait_until="domcontentloaded")
         self._retry_if_overloaded()
 
+    @property
+    def overload_notice(self) -> Locator:
+        """Locator for the public site's transient 'under heavy load' notice."""
+        return self.page.get_by_text("under heavy load")
+
     def _retry_if_overloaded(self, retries: int = 2) -> None:
         """Reload if the public site shows its transient 'under heavy load' notice.
 
         No fixed sleeps: after each reload, a web-first assertion polls until the
         notice is gone and returns as soon as it is, so a healthy page costs nothing.
         """
-        overload_notice = self.page.get_by_text("under heavy load")
-        if overload_notice.count() == 0:
+        if self.overload_notice.count() == 0:
             return
         for attempt in range(1, retries + 1):
             self.page.reload(wait_until="domcontentloaded")
             try:
-                expect(overload_notice).to_have_count(0, timeout=5_000)
+                expect(self.overload_notice).to_have_count(0, timeout=5_000)
                 return
             except AssertionError:
                 if attempt == retries:
