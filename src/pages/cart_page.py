@@ -39,3 +39,4 @@ class CartPage(BasePage):
         """Click 'Proceed To Checkout' and wait for /checkout navigation."""
         self.locator("a.check_out").click()
         self.page.wait_for_url("**/checkout", wait_until="domcontentloaded")
+        self._retry_if_overloaded()
