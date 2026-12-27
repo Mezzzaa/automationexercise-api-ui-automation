@@ -50,4 +50,5 @@ class ProductsPage(BasePage):
         cart_modal.wait_for(state="visible")
         cart_modal.locator('a[href="/view_cart"]').click()
         self.page.wait_for_url("**/view_cart", wait_until="domcontentloaded")
+        self._retry_if_overloaded()
         return product_name

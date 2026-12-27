@@ -28,6 +28,7 @@ class CheckoutPage(BasePage):
         self.locator('textarea[name="message"]').fill(comment)
         self.locator('a[href="/payment"]').click()
         self.page.wait_for_url("**/payment", wait_until="domcontentloaded")
+        self._retry_if_overloaded()
 
     def submit_payment(
         self,
